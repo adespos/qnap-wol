@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wake on LAN</title>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 50px; background: #1a1a2e; color: white; }
+        button { font-size: 24px; padding: 20px 40px; margin: 10px; border-radius: 10px; cursor: pointer; border: none; }
+        .wake { background: #4CAF50; color: white; }
+        .wake:hover { background: #45a049; }
+        .status { background: #2196F3; color: white; }
+        .status:hover { background: #1976D2; }
+        #result { margin-top: 30px; padding: 20px; border-radius: 10px; font-size: 18px; }
+        .success { background: #4CAF50; }
+        .error { background: #f44336; }
+        .info { background: #2196F3; }
+        h1 { font-size: 36px; }
+    </style>
+</head>
+<body>
+    <h1>🖥️ Wake on LAN</h1>
+    <p>Accendi il PC da remoto</p>
+    <button class="wake" onclick="wakePC()">⚡ Accendi PC</button>
+    <button class="status" onclick="checkStatus()">📡 Verifica Stato</button>
+    <div id="result"></div>
+    <script>
+        function wakePC() {
+            document.getElementById('result').innerHTML = '<div class="info">Invio magic packet...</div>';
+            fetch('/cgi-bin/wake.cgi?action=wake')
+                .then(r => r.text())
+                .then(data => {
+                    document.getElementById('result').innerHTML = '<div class="success">' + data + '</div>';
+                })
+                .catch(e => {
+                    document.getElementById('result').innerHTML = '<div class="error">Errore: ' + e + '</div>';
+                });
+        }
+        function checkStatus() {
+            document.getElementById('result').innerHTML = '<div class="info">Verifico stato PC...</div>';
+            fetch('/cgi-bin/wake.cgi?action=status')
+                .then(r => r.text())
+                .then(data => {
+                    const isOn = data.includes('ACCESO');
+                    document.getElementById('result').innerHTML = '<div class="' + (isOn ? 'success' : 'error') + '">' + data + '</div>';
+                })
+                .catch(e => {
+                    document.getElementById('result').innerHTML = '<div class="error">Errore: ' + e + '</div>';
+                });
+        }
+    </script>
+</body>
+</html>
